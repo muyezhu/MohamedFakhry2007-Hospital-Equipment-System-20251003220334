@@ -20,5 +20,43 @@ class User(UserMixin, db.Model):
     def check_password(self, password):
         return bcrypt.checkpw(password.encode('utf-8'), self.password_hash.encode('utf-8'))
 
+    def has_permission(self, permission_name):
+        """Check if the user has a specific permission through their role."""
+        if not self.role:
+            return False
+        return any(perm.name == permission_name for perm in self.role.permissions)
+    
+    def has_any_permission(self, *permission_names):
+        """Check if the user has any of the specified permissions."""
+        if not self.role:
+            return False
+        user_permissions = {perm.name for perm in self.role.permissions}
+        return any(perm_name in user_permissions for perm_name in permission_names)
+    
+    def has_all_permissions(self, *permission_names):
+        """Check if the user has all of the specified permissions."""
+        if not self.role:
+            return False
+        user_permissions = {perm.name for perm in self.role.permissions}
+        return all(perm_name in user_permissions for perm_name in permission_names)
+    
+    def is_admin(self):
+        """Check if the user has the Admin role."""
+        return self.role and self.role.name == 'Admin'
+    
+    def is_editor(self):
+        """Check if the user has the Editor role."""
+        return self.role and self.role.name == 'Editor'
+    
+    def is_viewer(self):
+        """Check if the user has the Viewer role."""
+        return self.role and self.role.name == 'Viewer'
+    
+    def get_permissions(self):
+        """Get all permissions for this user."""
+        if not self.role:
+            return []
+        return [perm.name for perm in self.role.permissions]
+
     def __repr__(self):
         return f'<User {self.username}>'
