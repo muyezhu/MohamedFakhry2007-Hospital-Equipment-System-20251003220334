@@ -102,11 +102,13 @@ def create_app():
     # Register blueprints
     from app.routes.views import views_bp
     from app.routes.api import api_bp
+    from app.routes.admin import admin_bp
     # Import auth blueprint
     from app.routes.auth import auth_bp as auth_blueprint # Renamed to avoid conflict
     
     app.register_blueprint(views_bp)
     app.register_blueprint(api_bp, url_prefix='/api')
+    app.register_blueprint(admin_bp, url_prefix='/admin')
     app.register_blueprint(auth_blueprint, url_prefix='/auth') # Register auth blueprint
 
     # Start the scheduler in a background thread if enabled
